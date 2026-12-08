@@ -17,6 +17,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -131,6 +133,27 @@ class TaskServiceTest {
     }
 
     @Nested
+    @DisplayName("vencidas")
+    class Vencidas {
+
+        @Test
+        void vencidas_devuelveSoloLasVencidasEnOrdenDeFecha() {
+            LocalDate hoy = LocalDate.now();
+            Task masVencida = tareaConFecha(1L, "Más vencida", TaskStatus.IN_PROGRESS, hoy.minusDays(3));
+            Task menosVencida = tareaConFecha(2L, "Menos vencida", TaskStatus.TODO, hoy.minusDays(1));
+            Task completada = tareaConFecha(3L, "Completada", TaskStatus.DONE, hoy.minusDays(5));
+            Task sinFecha = tareaConFecha(4L, "Sin fecha", TaskStatus.IN_PROGRESS, null);
+            Task futura = tareaConFecha(5L, "Futura", TaskStatus.TODO, hoy.plusDays(1));
+            when(repository.findAll()).thenReturn(
+                    List.of(menosVencida, completada, sinFecha, futura, masVencida));
+
+            List<Task> resultado = service.vencidas();
+
+            assertEquals(List.of(masVencida, menosVencida), resultado);
+        }
+    }
+
+    @Nested
     @DisplayName("eliminar")
     class Eliminar {
 
@@ -159,6 +182,14 @@ class TaskServiceTest {
     private Task tarea(Long id, String title, Long assigneeId) {
         try {
             return new Task(id, title, "desc", TaskStatus.TODO, Priority.MED, PROYECTO, assigneeId, null);
+        } catch (TaskValidationException e) {
+            throw new IllegalStateException("dato de prueba inválido", e);
+        }
+    }
+
+    private Task tareaConFecha(Long id, String title, TaskStatus status, LocalDate dueDate) {
+        try {
+            return new Task(id, title, "desc", status, Priority.MED, PROYECTO, 5L, dueDate);
         } catch (TaskValidationException e) {
             throw new IllegalStateException("dato de prueba inválido", e);
         }
