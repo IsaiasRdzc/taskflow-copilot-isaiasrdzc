@@ -72,6 +72,15 @@ public class TaskController {
         return tareas.stream().map(TaskMapper::aResponse).toList();
     }
 
+    /** GET /tasks/search — busca por fragmento de título y devuelve los resultados ordenados. */
+    @Operation(summary = "Busca tareas por título",
+            description = "Busca en todos los proyectos por un fragmento del título, sin distinguir mayúsculas.")
+    @GetMapping("/tasks/search")
+    public List<TaskResponse> searchTasks(@RequestParam(name = "q", required = false) String q)
+            throws TaskValidationException {
+        return taskService.buscarPorTitulo(q).stream().map(TaskMapper::aResponse).toList();
+    }
+
     /** GET /tasks/overdue — tareas vencidas ordenadas por fecha de vencimiento ascendente. */
     @Operation(summary = "Lista tareas vencidas",
             description = "Devuelve las tareas vencidas en orden de fecha de vencimiento.")
