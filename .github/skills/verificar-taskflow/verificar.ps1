@@ -134,7 +134,7 @@ try {
     #    ruta absoluta con espacios (C:\Users\Juan Perez\...) llegaría partida a java.
     $argumentos = @('-jar', (Join-Path 'target' $jar.Name), '--spring.profiles.active=h2', "--server.port=$Puerto", '--server.address=127.0.0.1')
     $app = Start-Process -FilePath $java -ArgumentList $argumentos -WorkingDirectory $raiz `
-        -RedirectStandardOutput $logApp -RedirectStandardError $logErr -NoNewWindow -PassThru
+        -RedirectStandardOutput $logApp -RedirectStandardError $logErr -WindowStyle Hidden -PassThru
     Write-Host "App arrancando (PID $($app.Id)). Esperando a que /info responda..."
 
     # 3. Esperar a /info reintentando.
