@@ -104,6 +104,17 @@ public class TaskService {
                 .toList();
     }
 
+    /** Busca por fragmento de título, sin distinguir mayúsculas y ordenada alfabéticamente. */
+    public List<Task> buscarPorTitulo(String q) throws TaskValidationException {
+        String consulta = q == null ? "" : q.strip();
+        if (consulta.isEmpty()) {
+            throw new TaskValidationException("El parámetro 'q' es obligatorio.");
+        }
+        return repository.findByTitleContainingIgnoreCase(consulta).stream()
+                .sorted(TaskOrders.POR_TITULO)
+                .toList();
+    }
+
     /** Lista solo las tareas vencidas, ordenadas por fecha de vencimiento ascendente. */
     public List<Task> vencidas() {
         return repository.findAll().stream()
