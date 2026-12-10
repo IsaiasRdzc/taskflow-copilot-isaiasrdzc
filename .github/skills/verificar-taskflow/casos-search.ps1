@@ -34,8 +34,21 @@ $r = Pedir '/tasks/search?q=API' $auth
 Informar 'GET /tasks/search?q=API devuelve lo mismo (no distingue mayúsculas)' "HTTP $($r.Codigo) ids=$(IdsDe $r.Cuerpo)" 'HTTP 200 ids=9,5'
 
 # 2. Sin coincidencias: 200 con lista vacía, no 404.
-$r = Pedir '/tasks/search?q=zzz' $auth
-Informar 'GET /tasks/search?q=zzz devuelve 200 con []' "HTTP $($r.Codigo) ids=$(IdsDe $r.Cuerpo)" 'HTTP 200 ids='
+try {
+    $respuesta = Invoke-WebRequest -Uri "$base/tasks/search?q=zzz" -Headers $auth -TimeoutSec 10 `
+        -SkipHttpErrorCheck
+    $codigo = [int]$respuesta.StatusCode
+    $cuerpoJson = $respuesta.Content
+} catch {
+    $codigo = 0
+    $cuerpoJson = $_.Exception.Message
+}
+$resultado = if ($codigo -eq 200 -and $cuerpoJson -match '^\s*\[\s*\]\s*$') {
+    'HTTP 200 body=[]'
+} else {
+    "HTTP $codigo body=$cuerpoJson"
+}
+Informar 'GET /tasks/search?q=zzz devuelve 200 con []' $resultado 'HTTP 200 body=[]'
 
 # 3. q vacío (dos espacios codificados) y q ausente: 400 con el ErrorResponse uniforme.
 $mensaje = "El parámetro 'q' es obligatorio."
